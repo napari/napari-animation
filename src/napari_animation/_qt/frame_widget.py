@@ -63,7 +63,12 @@ class FrameWidget(QWidget):
     def _update_animation_ease(self, event):
         """update state of 'ease' at current key-frame to reflect GUI state"""
         active_keyframe = self.animation.key_frames.selection.active
-        active_keyframe.ease = self.get_easing_func()
+        if active_keyframe is None:
+            return
+        ease = self.get_easing_func()
+        if active_keyframe.ease != ease:
+            active_keyframe.ease = ease
+            self.animation._frames._rebuild_keyframe_index()
 
     def get_easing_func(self):
         return Easing[self.easeComboBox.currentText().upper()]
