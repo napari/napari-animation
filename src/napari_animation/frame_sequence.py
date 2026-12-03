@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Iterator, Sequence
+from itertools import chain
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -152,10 +153,14 @@ class FrameSequence(Sequence[ViewerState]):
         viewer: napari.viewer.Viewer,
         canvas_only: bool = True,
         scale_factor: float = None,
+        *,
+        wrap: bool = False,
     ) -> Iterator[np.ndarray]:
         """Iterate over interpolated viewer states, and yield rendered frames."""
-        for _i, state in enumerate(self):
-            frame = state.render(viewer, canvas_only=canvas_only)
+        frame_indices = range(len(self))
+        reverse_interior = range(len(self) - 2, 0, -1) if wrap else ()
+        for index in chain(frame_indices, reverse_interior):
+            frame = self[index].render(viewer, canvas_only=canvas_only)
             if scale_factor not in (None, 1):
                 from scipy import ndimage as ndi
 

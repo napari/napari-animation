@@ -64,6 +64,7 @@ class SaveDialogWidget(QFileDialog):
                 'quality': int(self.optionsWidget.qualitySlider.value()),
                 'canvas_only': self.optionsWidget.canvasCheckBox.isChecked(),
                 'scale_factor': self.optionsWidget.scaleSpinBox.value(),
+                'wrap': self.optionsWidget.wrapCheckBox.isChecked(),
             }
         else:
             animation_kwargs = {}
@@ -97,6 +98,9 @@ class OptionsWidget(QWidget):
         self.canvasCheckBox = QCheckBox('Canvas only', self)
         self.canvasCheckBox.toggle()
         layout.addWidget(self.canvasCheckBox)
+
+        self.wrapCheckBox = QCheckBox('Play forward and back', self)
+        layout.addWidget(self.wrapCheckBox)
 
         # Quality list
         self.qualitySlider = QLabeledSlider(Qt.Horizontal, self)
