@@ -170,7 +170,7 @@ class Animation:
             viewer (canvas_only = True).
         wrap : bool
             Append the frames in reverse order without repeating either endpoint.
-            This produces a forward-and-back loop. Defaults to False.
+            Reverse frames are rendered on demand. Defaults to False.
         """
         self._validate_animation()
 

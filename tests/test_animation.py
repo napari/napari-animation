@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -8,7 +9,7 @@ from napari._tests.utils import (
     layer_test_data,
 )
 
-from napari_animation import Animation, ViewerState
+from napari_animation import Animation, KeyFrame, ViewerState
 from napari_animation.utils import _model_dump, make_thumbnail
 
 CAPTURED_IMAGE_LAYER_ATTRIBUTES = [
@@ -118,6 +119,40 @@ def test_animate_filenames(
         expected = [output_filename / f'test_{i:06d}.png' for i in range(30)]
         saved_files = [call[0][0] for call in imsave.call_args_list]
         assert saved_files == expected
+
+
+@pytest.mark.parametrize(
+    ('wrap', 'num_frames', 'expected'),
+    [
+        (False, 4, [0, 1, 2, 3]),
+        (True, 4, [0, 1, 2, 3, 2, 1]),
+        (True, 2, [0, 1]),
+    ],
+)
+def test_animate_wrap(wrap, num_frames, expected, tmp_path, monkeypatch):
+    viewer = SimpleNamespace(camera={}, dims={}, layers={})
+    animation = Animation(viewer)
+    for number in range(num_frames):
+        state = ViewerState(camera={'zoom': number + 1}, dims={}, layers={})
+        animation.key_frames.append(KeyFrame(state, np.zeros((1, 1)), steps=1))
+
+    monkeypatch.setattr(
+        ViewerState,
+        'render',
+        lambda self, viewer, canvas_only: np.full(
+            (4, 4, 3), self.camera['zoom'] - 1, dtype=np.uint8
+        ),
+    )
+    written = []
+    monkeypatch.setattr(
+        'napari_animation.animation.imsave',
+        lambda path, frame: written.append(int(frame[0, 0, 0])),
+    )
+
+    animation.animate(tmp_path / 'frames', wrap=wrap)
+
+    assert written == expected
+    assert len(animation.key_frames) == num_frames
 
 
 @pytest.mark.parametrize('ext', ['.mp4', '.mov', '.avi'])

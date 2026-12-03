@@ -99,7 +99,7 @@ class OptionsWidget(QWidget):
         self.canvasCheckBox.toggle()
         layout.addWidget(self.canvasCheckBox)
 
-        self.wrapCheckBox = QCheckBox('Play forward and back', self)
+        self.wrapCheckBox = QCheckBox('Forward and back', self)
         layout.addWidget(self.wrapCheckBox)
 
         # Quality list
