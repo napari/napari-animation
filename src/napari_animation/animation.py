@@ -145,6 +145,7 @@ class Animation:
         file_format=None,
         canvas_only=True,
         scale_factor=None,
+        wrap=False,
     ):
         """Create a movie based on key-frames
         Parameters
@@ -167,6 +168,9 @@ class Animation:
         scale_factor : float
             Rescaling factor for the image size. Only used without
             viewer (canvas_only = True).
+        wrap : bool
+            Append the frames in reverse order without repeating either endpoint.
+            Reverse frames are rendered on demand. Defaults to False.
         """
         self._validate_animation()
 
@@ -226,9 +230,11 @@ class Animation:
 
         # create a frame generator
         frame_generator = self._frames.iter_frames(
-            self.viewer, canvas_only, scale_factor
+            self.viewer, canvas_only, scale_factor, wrap=wrap
         )
         n_frames = len(self._frames)
+        if wrap:
+            n_frames += max(0, n_frames - 2)
 
         # Render frames (with a progress bar)
         print('Rendering frames...')

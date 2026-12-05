@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 
 from napari_animation._qt import AnimationWidget
+from napari_animation._qt.savedialog_widget import SaveDialogWidget
 
 
 def test_animation_widget(make_napari_viewer, qtbot):
@@ -17,3 +19,21 @@ def test_animation_widget(make_napari_viewer, qtbot):
     assert len(aw.animation.key_frames) == 2
     aw._delete_keyframe_callback()
     assert len(aw.animation.key_frames) == 1
+
+
+@pytest.mark.parametrize('checked', [False, True])
+def test_save_dialog_wrap_option(checked, qtbot, tmp_path, monkeypatch):
+    dialog = SaveDialogWidget()
+    qtbot.addWidget(dialog)
+
+    def accept():
+        option = dialog.optionsWidget.wrapCheckBox
+        assert not option.isChecked()
+        option.setChecked(checked)
+        dialog.selectFile('animation.mp4')
+        return True
+
+    monkeypatch.setattr(dialog, 'exec_', accept)
+    params = dialog.getAnimationParameters(directory=str(tmp_path))
+
+    assert params['wrap'] is checked
