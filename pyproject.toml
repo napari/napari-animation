@@ -60,7 +60,7 @@ doc = [
   "sphinx-external-toc",
   "sphinx-favicon",
   "sphinx-gallery",
-  "sphinxcontrib-video",
+  "sphinxcontrib-video>=0.2.1",
 ]
 dev = [
     {include-group = "doc"},

@@ -235,7 +235,7 @@ class VideoScraper:
         return first_frame
 
     def rst_video_template(self, video_filepath):
-        """Template HTML for embedding video into webpage."""
+        """Return the reStructuredText directive for a gallery video."""
         rst = f""".. video:: {video_filepath}
         :autoplay:
         :loop:
