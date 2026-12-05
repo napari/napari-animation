@@ -171,11 +171,13 @@ class Animation:
             viewer (canvas_only = True).
         crop_to_data : bool
             Frame the full displayed data extent for 2D canvas exports.
+            This uses data bounds instead of the camera pan and zoom.
+            The scale factor applies to the data-extent image.
             Use the same data extent in every frame of a video.
         """
         self._validate_animation()
-        if crop_to_data and not canvas_only:
-            raise ValueError('crop_to_data requires canvas_only=True')
+        if crop_to_data:
+            self._frames._validate_crop(self.viewer, canvas_only)
 
         description = f'napari version {napari_version} https://napari.org/'
         output_params = ['-metadata', f'title="{description}"']

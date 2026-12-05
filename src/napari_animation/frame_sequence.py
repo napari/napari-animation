@@ -147,6 +147,14 @@ class FrameSequence(Sequence[ViewerState]):
 
         return self._cache[key]
 
+    def _validate_crop(self, viewer, canvas_only):
+        if not canvas_only:
+            raise ValueError('crop_to_data requires canvas_only=True')
+        if not hasattr(viewer, 'export_figure'):
+            raise ValueError('crop_to_data requires napari export_figure support')
+        if any(frame.viewer_state.dims['ndisplay'] != 2 for frame in self._key_frames):
+            raise ValueError('crop_to_data requires 2D keyframes')
+
     def iter_frames(
         self,
         viewer: napari.viewer.Viewer,
@@ -156,6 +164,8 @@ class FrameSequence(Sequence[ViewerState]):
         crop_to_data: bool = False,
     ) -> Iterator[np.ndarray]:
         """Iterate over interpolated viewer states, and yield rendered frames."""
+        if crop_to_data:
+            self._validate_crop(viewer, canvas_only)
         for state in self:
             if crop_to_data:
                 state.apply(viewer)
