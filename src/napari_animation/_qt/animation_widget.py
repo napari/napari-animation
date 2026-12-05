@@ -37,7 +37,7 @@ class AnimationWidget(QWidget):
         napari-animation animation in sync with the GUI.
     """
 
-    def __init__(self, viewer: Viewer, parent=None, *, animation=None):
+    def __init__(self, viewer: Viewer, parent=None, *, animation: Animation | None = None):
         if animation is not None and animation.viewer is not viewer:
             raise ValueError('Animation must use the same viewer as the widget')
         super().__init__(parent=parent)
@@ -53,10 +53,16 @@ class AnimationWidget(QWidget):
         )
         self.frameWidget = FrameWidget(parent=self)
         self.saveButton = QPushButton('Save Animation', parent=self)
-        self.saveButton.setEnabled(len(self.animation.key_frames) > 1)
         self.animationSlider = QSlider(Qt.Horizontal, parent=self)
         self.animationSlider.setToolTip('Scroll through animation')
-        self.animationSlider.setRange(0, len(self.animation._frames) - 1)
+        n_frames = len(self.animation._frames)
+        self.animationSlider.setRange(0, max(0, n_frames - 1))
+        self.animationSlider.setEnabled(bool(n_frames))
+        self.animationSlider.setValue(self.animation._frames._current_index)
+        self._on_keyframes_changed()
+        self.keyframesListControlWidget.deleteButton.setEnabled(
+            bool(self.animation.key_frames.selection.active)
+        )
 
         # Create layout
         self.setLayout(QVBoxLayout())
@@ -92,18 +98,18 @@ class AnimationWidget(QWidget):
         )
         self.saveButton.clicked.connect(self._save_callback)
         self.animationSlider.valueChanged.connect(self._on_slider_moved)
-        self.animation._frames.events.n_frames.connect(self._nframes_changed)
-
-        keyframe_list = self.animation.key_frames
-        keyframe_list.events.inserted.connect(self._on_keyframes_changed)
-        keyframe_list.events.removed.connect(self._on_keyframes_changed)
-        keyframe_list.events.changed.connect(self._on_keyframes_changed)
-        keyframe_list.selection.events.active.connect(
-            self._on_active_keyframe_changed
+        keyframes = self.animation.key_frames
+        frames = self.animation._frames
+        self._animation_callbacks = (
+            (frames.events.n_frames, self._nframes_changed),
+            (keyframes.events.inserted, self._on_keyframes_changed),
+            (keyframes.events.removed, self._on_keyframes_changed),
+            (keyframes.events.changed, self._on_keyframes_changed),
+            (keyframes.selection.events.active, self._on_active_keyframe_changed),
+            (frames.events._current_index, self._on_frame_index_changed),
         )
-        self.animation._frames.events._current_index.connect(
-            self._on_frame_index_changed
-        )
+        for event, callback in self._animation_callbacks:
+            event.connect(callback)
 
     def _input_state(self):
         """Get current state of input widgets as {key->value} parameters."""
@@ -181,4 +187,6 @@ class AnimationWidget(QWidget):
         # release callbacks
         for key, _ in self._keybindings:
             self.viewer.bind_key(key, None)
+        for event, callback in self._animation_callbacks:
+            event.disconnect(callback)
         return super().closeEvent(ev)
