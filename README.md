@@ -97,6 +97,10 @@ Set `canvas_only=True` to export only the napari canvas, or `False` to include t
 full viewer interface. In the GUI Save dialog this corresponds to the **Canvas only**
 checkbox, which is enabled by default.
 
+For a 2D time series, use `animation.animate('movie.mp4', crop_to_data=True)`
+to frame the displayed data extent on every frame. Use constant displayed
+data bounds when saving to a video.
+
 ## Examples
 
 Examples can be found in our [Examples gallery](https://napari.org/napari-animation/gallery), generated from [our example scripts](https://github.com/napari/napari-animation/tree/main/examples). Simple examples for both interactive and headless

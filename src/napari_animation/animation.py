@@ -145,6 +145,8 @@ class Animation:
         file_format=None,
         canvas_only=True,
         scale_factor=None,
+        *,
+        crop_to_data=False,
     ):
         """Create a movie based on key-frames
         Parameters
@@ -167,8 +169,13 @@ class Animation:
         scale_factor : float
             Rescaling factor for the image size. Only used without
             viewer (canvas_only = True).
+        crop_to_data : bool
+            Frame the full displayed data extent for 2D canvas exports.
+            Use the same data extent in every frame of a video.
         """
         self._validate_animation()
+        if crop_to_data and not canvas_only:
+            raise ValueError('crop_to_data requires canvas_only=True')
 
         description = f'napari version {napari_version} https://napari.org/'
         output_params = ['-metadata', f'title="{description}"']
@@ -226,7 +233,7 @@ class Animation:
 
         # create a frame generator
         frame_generator = self._frames.iter_frames(
-            self.viewer, canvas_only, scale_factor
+            self.viewer, canvas_only, scale_factor, crop_to_data=crop_to_data
         )
         n_frames = len(self._frames)
 

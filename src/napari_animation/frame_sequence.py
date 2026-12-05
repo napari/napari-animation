@@ -152,9 +152,19 @@ class FrameSequence(Sequence[ViewerState]):
         viewer: napari.viewer.Viewer,
         canvas_only: bool = True,
         scale_factor: float = None,
+        *,
+        crop_to_data: bool = False,
     ) -> Iterator[np.ndarray]:
         """Iterate over interpolated viewer states, and yield rendered frames."""
-        for _i, state in enumerate(self):
+        for state in self:
+            if crop_to_data:
+                state.apply(viewer)
+                yield viewer.export_figure(
+                    scale_factor=1 if scale_factor is None else scale_factor,
+                    flash=False,
+                )
+                continue
+
             frame = state.render(viewer, canvas_only=canvas_only)
             if scale_factor not in (None, 1):
                 from scipy import ndimage as ndi
