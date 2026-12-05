@@ -1,6 +1,6 @@
 """
 Rotate a 3D image through 360 degrees
-====================================
+=====================================
 
 Rotate the viewing direction around the camera's up direction. Five
 keyframes, spaced a quarter turn apart, let napari animate a complete
