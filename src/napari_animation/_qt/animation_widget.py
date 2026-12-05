@@ -25,6 +25,9 @@ class AnimationWidget(QWidget):
     ----------
     viewer : napari.Viewer
         napari viewer.
+    animation : napari_animation.Animation, optional
+        Existing animation for the same viewer. Its keyframes can be edited
+        in this widget and updates from Python appear in the keyframe list.
 
     Attributes
     ----------
@@ -34,11 +37,12 @@ class AnimationWidget(QWidget):
         napari-animation animation in sync with the GUI.
     """
 
-    def __init__(self, viewer: Viewer, parent=None):
+    def __init__(self, viewer: Viewer, parent=None, *, animation=None):
+        if animation is not None and animation.viewer is not viewer:
+            raise ValueError('Animation must use the same viewer as the widget')
         super().__init__(parent=parent)
-        # Store reference to viewer and create animation
         self.viewer = viewer
-        self.animation = Animation(self.viewer)
+        self.animation = Animation(viewer) if animation is None else animation
 
         # Initialise User Interface
         self.keyframesListControlWidget = KeyFrameListControlWidget(
