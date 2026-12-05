@@ -239,7 +239,7 @@ class VideoScraper:
         rst = f""".. video:: {video_filepath}
         :autoplay:
         :loop:
-        :width: 600
+        :class: gallery-video
         :poster: {os.path.splitext(video_filepath)[0] + ".png"}
     """
         return rst
