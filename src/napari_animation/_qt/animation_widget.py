@@ -37,9 +37,17 @@ class AnimationWidget(QWidget):
         napari-animation animation in sync with the GUI.
     """
 
-    def __init__(self, viewer: Viewer, parent=None, *, animation: Animation | None = None):
+    def __init__(
+        self,
+        viewer: Viewer,
+        parent=None,
+        *,
+        animation: Animation | None = None,
+    ):
         if animation is not None and animation.viewer is not viewer:
-            raise ValueError('Animation must use the same viewer as the widget')
+            raise ValueError(
+                'Animation must use the same viewer as the widget'
+            )
         super().__init__(parent=parent)
         self.viewer = viewer
         self.animation = Animation(viewer) if animation is None else animation
@@ -105,7 +113,10 @@ class AnimationWidget(QWidget):
             (keyframes.events.inserted, self._on_keyframes_changed),
             (keyframes.events.removed, self._on_keyframes_changed),
             (keyframes.events.changed, self._on_keyframes_changed),
-            (keyframes.selection.events.active, self._on_active_keyframe_changed),
+            (
+                keyframes.selection.events.active,
+                self._on_active_keyframe_changed,
+            ),
             (frames.events._current_index, self._on_frame_index_changed),
         )
         for event, callback in self._animation_callbacks:

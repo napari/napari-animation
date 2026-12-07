@@ -54,7 +54,7 @@ def test_widget_edits_existing_animation(qtbot):
     animation.capture_keyframe()
     assert widget.animationSlider.maximum() == previous_max
 
-    with pytest.raises(ValueError, match="same viewer"):
+    with pytest.raises(ValueError, match='same viewer'):
         AnimationWidget(ViewerWithoutCanvas(), animation=animation)
 
     empty_widget = AnimationWidget(viewer)
