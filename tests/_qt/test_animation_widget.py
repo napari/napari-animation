@@ -37,7 +37,9 @@ def test_changing_ease_rebuilds_interpolated_frames(qtbot):
         ViewerState(camera={'center': (0.0, 0.0, x)}, dims={}, layers={})
         for x in (0.0, 100.0)
     ]
-    frames = [KeyFrame(state, np.zeros((1, 1, 4)), steps=4) for state in states]
+    frames = [
+        KeyFrame(state, np.zeros((1, 1, 4)), steps=4) for state in states
+    ]
     animation.key_frames.extend(frames)
     animation.key_frames.selection.active = frames[-1]
     sequence = animation._frames
