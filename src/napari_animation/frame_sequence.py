@@ -151,8 +151,13 @@ class FrameSequence(Sequence[ViewerState]):
         if not canvas_only:
             raise ValueError('crop_to_data requires canvas_only=True')
         if not hasattr(viewer, 'export_figure'):
-            raise ValueError('crop_to_data requires napari export_figure support')
-        if any(frame.viewer_state.dims['ndisplay'] != 2 for frame in self._key_frames):
+            raise ValueError(
+                'crop_to_data requires napari export_figure support'
+            )
+        if any(
+            frame.viewer_state.dims['ndisplay'] != 2
+            for frame in self._key_frames
+        ):
             raise ValueError('crop_to_data requires 2D keyframes')
 
     def iter_frames(

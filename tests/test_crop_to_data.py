@@ -12,7 +12,9 @@ class CanvasProbe(ViewerModel):
 
     def export_figure(self, *, scale_factor, flash):
         assert not flash
-        extent = np.zeros((4 * scale_factor, 6 * scale_factor, 4), dtype=np.uint8)
+        extent = np.zeros(
+            (4 * scale_factor, 6 * scale_factor, 4), dtype=np.uint8
+        )
         extent[:, :, :3] = self.dims.current_step[0] * 100
         extent[:, :, 3] = 255
         return extent
@@ -43,7 +45,9 @@ def test_crop_to_data_export(animation, tmp_path):
 def test_crop_to_data_frame_options(animation):
     frames = animation._frames
     viewer = animation.viewer
-    assert all(image.shape == (16, 32, 4) for image in frames.iter_frames(viewer))
+    assert all(
+        image.shape == (16, 32, 4) for image in frames.iter_frames(viewer)
+    )
     assert all(
         image.shape == (4, 6, 4)
         for image in frames.iter_frames(viewer, crop_to_data=True)
@@ -52,7 +56,9 @@ def test_crop_to_data_frame_options(animation):
         list(frames.iter_frames(viewer, canvas_only=False, crop_to_data=True))
 
 
-def test_crop_rejects_incompatible_keyframes_before_export(animation, tmp_path):
+def test_crop_rejects_incompatible_keyframes_before_export(
+    animation, tmp_path
+):
     animation.viewer.dims.ndisplay = 3
     animation.capture_keyframe()
     destination = tmp_path / 'not-created.gif'
