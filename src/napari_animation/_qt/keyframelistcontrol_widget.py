@@ -22,10 +22,10 @@ class KeyFrameDeleteButton(QPushButton):
         super().__init__()
 
         self.animation = animation
-        self.setToolTip('Delete selected key-frame')
+        self.setToolTip('Delete selected key-frames')
         self.setText('Delete')
 
-        self.setEnabled(bool(self.animation.key_frames))
+        self.setEnabled(bool(self.animation.key_frames.selection))
 
 
 class KeyFrameCaptureButton(QPushButton):

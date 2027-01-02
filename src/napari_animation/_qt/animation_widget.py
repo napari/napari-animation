@@ -94,8 +94,8 @@ class AnimationWidget(QWidget):
         keyframe_list.events.inserted.connect(self._on_keyframes_changed)
         keyframe_list.events.removed.connect(self._on_keyframes_changed)
         keyframe_list.events.changed.connect(self._on_keyframes_changed)
-        keyframe_list.selection.events.active.connect(
-            self._on_active_keyframe_changed
+        keyframe_list.selection.events.changed.connect(
+            self._on_selection_changed
         )
         self.animation._frames.events._current_index.connect(
             self._on_frame_index_changed
@@ -117,8 +117,8 @@ class AnimationWidget(QWidget):
         self.animation.capture_keyframe(**self._input_state(), insert=False)
 
     def _delete_keyframe_callback(self, event=None):
-        """Delete current key-frame"""
-        if self.animation.key_frames.selection.active:
+        """Delete the selected key-frames."""
+        if self.animation.key_frames.selection:
             self.animation.key_frames.remove_selected()
         else:
             raise ValueError('No selected keyframe to delete !')
@@ -127,7 +127,6 @@ class AnimationWidget(QWidget):
         n_keyframes = len(self.animation.key_frames)
         has_frames = bool(self.animation.key_frames)
 
-        self.keyframesListControlWidget.deleteButton.setEnabled(has_frames)
         self.keyframesListWidget.setEnabled(has_frames)
         self.frameWidget.setEnabled(has_frames)
         self.saveButton.setEnabled(n_keyframes > 1)
@@ -139,11 +138,9 @@ class AnimationWidget(QWidget):
         self.animationSlider.setValue(frame_index)
         self.animationSlider.blockSignals(False)
 
-    def _on_active_keyframe_changed(self, event):
-        """Callback on change of active keyframe in the key frames list."""
-        active_keyframe = event.value
+    def _on_selection_changed(self, event):
         self.keyframesListControlWidget.deleteButton.setEnabled(
-            bool(active_keyframe)
+            bool(self.animation.key_frames.selection)
         )
 
     def _on_slider_moved(self, event=None):
